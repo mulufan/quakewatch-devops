@@ -4,6 +4,20 @@
 
 **QuakeWatch** is a Flask-based web application designed to display real-time and historical earthquake data. It visualizes earthquake statistics with interactive graphs and provides detailed information sourced from the USGS Earthquake API. Built using an object‑oriented design and modular structure, QuakeWatch separates templates, utility functions, and route definitions, making it both scalable and maintainable. The application is also containerized with Docker for easy deployment.
 
+### Table of Contents
+
+- [Phase 1 - Docker](#phase-1---docker)
+- Phase 2 - Kubernetes (Planned)
+- Phase 3 - Helm, CI/CD & GitOps (Planned)
+- Phase 4 - Terraform & AWS (Planned)
+
+### Phase 1 - Docker
+
+Containerized the QuakeWatch application using Docker and Docker Compose. Added a `.dockerignore` file, validated the application locally, and published versioned images to Docker Hub.
+
+[Implementation details](docs/phase-1-docker.md) | [Docker Hub](https://hub.docker.com/r/muluf/quakewatch)
+
+
 ## Features
 
 - **Real-Time & Historical Data:** Fetches earthquake data from the USGS API.
@@ -16,18 +30,26 @@
 
 ## Project Structure
 
-```
+```text
 QuakeWatch/
-├── app.py                  # Application factory and entry point
-├── dashboard.py            # Blueprint & route definitions using OOP style
-├── utils.py                # Helper functions and custom Jinja2 filters
-├── requirements.txt        # Python dependencies
+├── .dockerignore
+├── .gitignore
+├── Dockerfile
+├── README.md
+├── app.py
+├── dashboard.py
+├── docker-compose.yml
+├── docs/
+│   └── phase-1-docker.md
+├── requirements.txt
 ├── static/
-│   └── experts-logo.svg    # Logo file used in the UI
-└── templates/              # Jinja2 HTML templates
-    ├── base.html           # Base template with common layout and navigation
-    ├── main_page.html      # Home page content
-    └── graph_dashboard.html# Dashboard view with graphs and earthquake details
+│   └── experts-logo.svg
+├── templates/
+│   ├── base.html
+│   ├── graph_dashboard.html
+│   ├── index.html
+│   └── main_page.html
+└── utils.py
 ```
 
 ## Installation
@@ -37,7 +59,7 @@ QuakeWatch/
 1. **Clone the Repository:**
 
    ```bash
-   git clone https://github.com/yourusername/QuakeWatch.git
+   git clone https://github.com/mulufan/QuakeWatch.git
    cd QuakeWatch
    ```
 
@@ -75,3 +97,24 @@ The project includes a custom filter `timestamp_to_str` that converts epoch time
 
 - **SSL Warning:** You might see a warning regarding LibreSSL when using urllib3. This is informational and does not affect the functionality of the application.
 - **Matplotlib Backend:** The application forces Matplotlib to use the `Agg` backend for headless rendering. Ensure this setting is applied before any Matplotlib imports to avoid GUI-related errors.
+
+## DevOps Course Project
+
+This project covers four phases of DevOps implementation,
+from Docker containerization to AWS deployment.
+
+### Table of Contents
+
+- [Phase 1 - Docker](#phase-1---docker)
+- Phase 2 - Kubernetes (Planned)
+- Phase 3 - Helm, CI/CD & GitOps (Planned)
+- Phase 4 - Terraform & AWS (Planned)
+
+### Phase 1 - Docker
+
+Containerized the QuakeWatch application using Docker
+and Docker Compose. Added a `.dockerignore` file,
+validated the application locally, and published
+versioned images to Docker Hub.
+
+[Implementation details](docs/phase-1-docker.md)
