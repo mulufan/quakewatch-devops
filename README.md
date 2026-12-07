@@ -6,7 +6,7 @@
 
 ## DevOps Course Project
 
-This project covers four phases of DevOps implementation, from Docker containerization to AWS deployment.
+This is an ongoing DevOps course project, with each phase building upon the previous one and introducing new tools, technologies, and DevOps practices.
 
 ### Table of Contents
 
