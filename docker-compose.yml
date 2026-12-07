@@ -1,0 +1,9 @@
+services:
+  quakewatch:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: quakewatch:dev
+    container_name: quakewatch
+    ports:
+      - "127.0.0.1:5000:5000"
