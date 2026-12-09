@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: quakewatch-health-check
+  namespace: quakewatch
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: health-check
+              image: busybox:1.37
+              envFrom:
+                - configMapRef:
+                    name: quakewatch-config
+              command:
+                - wget
+                - -qO-
+                - $(HEALTH_CHECK)
+          restartPolicy: Never
