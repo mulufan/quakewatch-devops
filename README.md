@@ -11,7 +11,7 @@ This is an ongoing DevOps course project, with each phase building upon the prev
 ### Table of Contents
 
 - [Phase 1 - Docker](#phase-1---docker)
-- Phase 2 - Kubernetes (Planned)
+- [Phase 2 - Kubernetes](#phase-2---kubernetes)
 - Phase 3 - Helm, CI/CD & GitOps (Planned)
 - Phase 4 - Terraform & AWS (Planned)
 
@@ -20,6 +20,14 @@ This is an ongoing DevOps course project, with each phase building upon the prev
 Containerized the QuakeWatch application using Docker and Docker Compose. Added a `.dockerignore` file, validated the application locally, and published versioned images to Docker Hub.
 
 [Implementation details](docs/phase-1-docker.md) | [Docker Hub](https://hub.docker.com/r/muluf/quakewatch)
+
+### Phase 2 - Kubernetes
+
+Deployed QuakeWatch on Kubernetes using Docker Desktop.
+Configured a Deployment, LoadBalancer Service, health probes,
+autoscaling, periodic health checks, ConfigMap, and a sample Secret.
+
+[Implementation details](docs/phase-2-kubernetes.md)
 
 ## Features
 
