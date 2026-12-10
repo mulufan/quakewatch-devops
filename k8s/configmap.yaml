@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: quakewatch-config
+  namespace: quakewatch
+data:
+  HEALTH_CHECK: "http://quakewatch:5000/health"
