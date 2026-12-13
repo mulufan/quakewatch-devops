@@ -16,3 +16,4 @@ docs/
 Dockerfile
 .dockerignore
 docker-compose.yml
+k8s/
