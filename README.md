@@ -42,7 +42,7 @@ autoscaling, periodic health checks, ConfigMap, and a sample Secret.
 ## Project Structure
 
 ```text
-QuakeWatch/
+quakewatch-devops/
 ├── .dockerignore
 ├── .gitignore
 ├── Dockerfile
@@ -51,7 +51,22 @@ QuakeWatch/
 ├── dashboard.py
 ├── docker-compose.yml
 ├── docs/
-│   └── phase-1-docker.md
+│   ├── images/
+│   │   └── phase-2/
+│   │       ├── cronjob-health-check.png
+│   │       ├── cronjob.png
+│   │       └── hpa-scale-up.png
+│   ├── phase-1-docker.md
+│   └── phase-2-kubernetes.md
+├── k8s/
+│   ├── configmap.yaml
+│   ├── cronjob.yaml
+│   ├── deployment.yaml
+│   ├── hpa.yaml
+│   ├── namespace.yaml
+│   ├── pod.yaml
+│   ├── secret.yaml
+│   └── service.yaml
 ├── requirements.txt
 ├── static/
 │   └── experts-logo.svg
@@ -70,8 +85,8 @@ QuakeWatch/
 1. **Clone the Repository:**
 
    ```bash
-   git clone https://github.com/mulufan/QuakeWatch.git
-   cd QuakeWatch
+   git clone https://github.com/mulufan/quakewatch-devops.git
+   cd quakewatch-devops
    ```
 
 2. **Set Up a Virtual Environment (optional but recommended):**
@@ -132,3 +147,15 @@ The project includes a custom filter `timestamp_to_str` that converts epoch time
 
 - **SSL Warning:** You might see a warning regarding LibreSSL when using urllib3. This is informational and does not affect the functionality of the application.
 - **Matplotlib Backend:** The application forces Matplotlib to use the `Agg` backend for headless rendering. Ensure this setting is applied before any Matplotlib imports to avoid GUI-related errors.
+
+## Acknowledgments
+
+This project is part of the DevOps Experts course.
+
+The original QuakeWatch application was provided by the course instructor.
+
+Original repository:
+https://github.com/EduardUsatchev/QuakeWatch
+
+The DevOps implementation, infrastructure configuration,
+automation, and documentation are my own contributions.

@@ -12,6 +12,18 @@ logs/
 .vscode/
 .idea/
 docs/
+.github/
+.pytest_cache/
+.coverage
+htmlcov/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+kubeconfig*
+.DS_Store
+Thumbs.db
 
 Dockerfile
 .dockerignore
