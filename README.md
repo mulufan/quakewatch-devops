@@ -1,8 +1,12 @@
-![Screenshot of QuakeWatch](static/experts-logo.svg)
+# QuakeWatch – DevOps Project
 
-# QuakeWatch
+A DevOps course project that takes a small Flask application, QuakeWatch,
+and builds the infrastructure around it step by step: containerization,
+Kubernetes, and later CI/CD, Helm, GitOps, Terraform, and AWS.
 
-**QuakeWatch** is a Flask-based web application designed to display real-time and historical earthquake data. It visualizes earthquake statistics with interactive graphs and provides detailed information sourced from the USGS Earthquake API. Built using an object‑oriented design and modular structure, QuakeWatch separates templates, utility functions, and route definitions, making it both scalable and maintainable. The application is also containerized with Docker for easy deployment.
+The QuakeWatch application itself was provided by the course instructor
+([original repository](https://github.com/EduardUsatchev/QuakeWatch)).
+The Docker, Kubernetes, and documentation work in this repository is my own.
 
 ## DevOps Course Project
 
@@ -29,124 +33,79 @@ autoscaling, periodic health checks, ConfigMap, and a sample Secret.
 
 [Implementation details](docs/phase-2-kubernetes.md)
 
-## Features
+## Quick Start
 
-- **Real-Time & Historical Data:** Fetches earthquake data from the USGS API.
-- **Interactive Graphs:** Displays earthquake counts over various time periods (e.g., last 30 days, 5-year view) using Matplotlib.
-- **Top Earthquake Events:** Shows the top 5 worldwide earthquakes (last 30 days) by magnitude.
-- **Recent Earthquake Details:** Highlights the most recent earthquake event.
-- **RESTful Endpoints:** Provides endpoints for health checks, status, connectivity tests, and raw data.
-- **Clean UI:** Built with Bootstrap 5, featuring a professional navigation bar with a logo.
-- **Dockerized:** Easily containerized for streamlined deployment.
+### Docker Compose
+
+```bash
+git clone https://github.com/mulufan/quakewatch-devops.git
+cd quakewatch-devops
+docker compose up --build -d
+```
+
+Open http://127.0.0.1:5000. To stop: `docker compose down`.
+
+### Docker Hub
+
+```bash
+docker run --rm -p 127.0.0.1:5000:5000 muluf/quakewatch:latest
+```
+
+### Kubernetes (Docker Desktop)
+
+```bash
+kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/configmap.yaml
+kubectl apply -f k8s/secret.yaml
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+kubectl apply -f k8s/hpa.yaml
+kubectl apply -f k8s/cronjob.yaml
+```
+
+The application is available at http://localhost:5000.
+Autoscaling requires Metrics Server; see the
+[Phase 2 documentation](docs/phase-2-kubernetes.md#metrics-server).
+
+To remove everything: `kubectl delete namespace quakewatch`
+
+### Without Docker
+
+```bash
+python -m venv venv
+source venv/bin/activate   # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
+
+## The Application
+
+QuakeWatch is a Flask web application that shows recent and historical
+earthquake data from the USGS Earthquake API, with Matplotlib graphs.
+It exposes `/health` and `/ping` endpoints, which are used by the
+Kubernetes probes and the health-check CronJob.
 
 ## Project Structure
 
 ```text
 quakewatch-devops/
-├── .dockerignore
-├── .gitignore
-├── Dockerfile
-├── README.md
-├── app.py
-├── dashboard.py
-├── docker-compose.yml
-├── docs/
-│   ├── images/
-│   │   └── phase-2/
-│   │       ├── cronjob-health-check.png
-│   │       ├── cronjob.png
-│   │       └── hpa-scale-up.png
-│   ├── phase-1-docker.md
-│   └── phase-2-kubernetes.md
-├── k8s/
-│   ├── configmap.yaml
-│   ├── cronjob.yaml
-│   ├── deployment.yaml
-│   ├── hpa.yaml
-│   ├── namespace.yaml
-│   ├── pod.yaml
-│   ├── secret.yaml
-│   └── service.yaml
+├── app.py, dashboard.py, utils.py   # Original application (course-provided)
+├── templates/, static/              # Original application (course-provided)
 ├── requirements.txt
-├── static/
-│   └── experts-logo.svg
-├── templates/
-│   ├── base.html
-│   ├── graph_dashboard.html
-│   ├── index.html
-│   └── main_page.html
-└── utils.py
+├── Dockerfile                       # Phase 1
+├── docker-compose.yml               # Phase 1
+├── .dockerignore                    # Phase 1
+├── k8s/                             # Phase 2 - Kubernetes manifests
+└── docs/                            # Phase documentation and screenshots
 ```
 
-## Installation
+## Known Limitations
 
-### Locally
-
-1. **Clone the Repository:**
-
-   ```bash
-   git clone https://github.com/mulufan/quakewatch-devops.git
-   cd quakewatch-devops
-   ```
-
-2. **Set Up a Virtual Environment (optional but recommended):**
-
-   ```bash
-   python -m venv venv
-   source venv/bin/activate   # On Windows: venv\Scripts\activate
-   ```
-
-3. **Install Dependencies:**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-## Running the Application Locally
-
-1. **Start the Flask Application:**
-
-   ```bash
-   python app.py
-   ```
-
-2. **Access the Application:**
-
-   Open your browser and visit [http://127.0.0.1:5000](http://127.0.0.1:5000) to view the dashboard.
-
-## Running the Application with Docker
-
-### Docker Compose
-
-From the cloned repository, run:
-
-```bash
-docker compose up --build -d
-```
-
-To stop the application:
-
-```bash
-docker compose down
-```
-
-### Docker Hub
-
-```bash
-docker pull muluf/quakewatch:latest
-docker run --rm -p 127.0.0.1:5000:5000 muluf/quakewatch:latest
-```
-
-Open your browser and visit [http://127.0.0.1:5000](http://127.0.0.1:5000) to view the dashboard.
-
-## Custom Jinja2 Filter
-
-The project includes a custom filter `timestamp_to_str` that converts epoch timestamps to human-readable strings. This filter is registered during application initialization and is used in the templates to format earthquake event times.
-
-## Known Issues
-
-- **SSL Warning:** You might see a warning regarding LibreSSL when using urllib3. This is informational and does not affect the functionality of the application.
-- **Matplotlib Backend:** The application forces Matplotlib to use the `Agg` backend for headless rendering. Ensure this setting is applied before any Matplotlib imports to avoid GUI-related errors.
+- Flask debug mode is enabled in the original application code.
+  It will be disabled before any public cloud deployment (Phase 4).
+- `k8s/secret.yaml` contains a placeholder value for demonstration only;
+  the application does not currently use any credentials.
+- The Kubernetes setup targets a local Docker Desktop cluster.
 
 ## Acknowledgments
 
