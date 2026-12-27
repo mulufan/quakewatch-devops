@@ -39,3 +39,6 @@ dist/
 .DS_Store
 Thumbs.db
 template.output
+
+# Helm packaged charts
+*.tgz
