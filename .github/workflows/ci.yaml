@@ -31,7 +31,7 @@ jobs:
       - name: Run Pylint
         run: |
           # Run Pylint on all Git-tracked Python files and reject if the score is below 7 or if there are any errors or fatal messages.
-          git ls-files -z '*.py' | xargs -0 pylint --fail-under=7 --fail-on=E,F
+          git ls-files -z '*.py' | xargs -0 pylint --fail-under=9 --fail-on=E,F
 
       - name: Build Docker image
         run: docker build -t quakewatch:ci .
