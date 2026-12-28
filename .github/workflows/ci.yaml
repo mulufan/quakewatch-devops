@@ -8,9 +8,19 @@ on:
 permissions:
   contents: read
 
+env:
+  IMAGE_NAME: muluf/quakewatch
+  VERSION: 1.1.${{ github.run_number }}
+
+concurrency:
+  group: ci-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  # cancel when new commit is pushed to the same branch, except for main branch where we want to keep all runs
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    
 jobs:
-  lint-and-build:
+  lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -30,8 +40,52 @@ jobs:
 
       - name: Run Pylint
         run: |
-          # Run Pylint on all Git-tracked Python files and reject if the score is below 7 or if there are any errors or fatal messages.
+          # Run Pylint on all Git-tracked Python files
           git ls-files -z '*.py' | xargs -0 pylint --fail-under=7 --fail-on=E,F
+
+  build: 
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    concurrency:
+      group: quakewatch-build-${{ github.ref }}
+      queue: max
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Build Docker image
         run: docker build -t quakewatch:ci .
+
+      - name: Login to Docker Hub
+        if: github.ref == 'refs/heads/main'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login \
+            -u "$DOCKERHUB_USERNAME" --password-stdin
+
+      - name: Tag and push Docker image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          docker tag quakewatch:ci "$IMAGE_NAME:$VERSION"
+          docker tag quakewatch:ci "$IMAGE_NAME:sha-$GITHUB_SHA"
+
+          docker push "$IMAGE_NAME:$VERSION"
+          docker push "$IMAGE_NAME:sha-$GITHUB_SHA"
+
+      - name: Publish latest tag
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          MAIN_SHA=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+
+          if [ "$GITHUB_SHA" = "$MAIN_SHA" ]; then
+            docker tag quakewatch:ci "$IMAGE_NAME:latest"
+            docker push "$IMAGE_NAME:latest"
+          fi
