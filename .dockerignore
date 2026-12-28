@@ -29,3 +29,5 @@ Dockerfile
 .dockerignore
 docker-compose.yml
 k8s/
+
+.claude/
