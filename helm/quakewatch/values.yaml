@@ -107,6 +107,6 @@ cronjob:
 
 config:
   healthCheckPath: /health
-swecret:
+secret:
   enabled: true
   exampleValue: "EXAMPLE-ONLY"
