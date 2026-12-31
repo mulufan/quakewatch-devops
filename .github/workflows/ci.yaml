@@ -89,3 +89,40 @@ jobs:
             docker tag quakewatch:ci "$IMAGE_NAME:latest"
             docker push "$IMAGE_NAME:latest"
           fi
+
+      - name: Checkout GitOps repository
+        if: github.ref == 'refs/heads/main'
+        uses: actions/checkout@v6
+        with:
+          repository: mulufan/quakewatch-gitops
+          token: ${{ secrets.GITOPS_TOKEN }}
+          ref: main
+          path: gitops
+
+      - name: Update GitOps image tag
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          # Skip outdated pipeline runs
+          MAIN_SHA=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+
+          if [ "$GITHUB_SHA" != "$MAIN_SHA" ]; then
+            echo "Skipping outdated build"
+            exit 0
+          fi
+
+          cd gitops
+
+          yq -i '.image.tag = strenv(VERSION)' values.yaml
+
+          if git diff --quiet -- values.yaml; then
+            echo "Image tag is already up to date"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add values.yaml
+          git commit -m "deploy: update image tag to $VERSION"
+          git push origin main
